@@ -1,6 +1,7 @@
 package kbucket
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -190,5 +191,23 @@ func TestRefreshAndGetTrackedCpls(t *testing.T) {
 		} else {
 			require.True(t, refresh.IsZero(), "other cpl's should be 0")
 		}
+	}
+}
+
+func TestGenRandomKeyOverflowCpl(t *testing.T) {
+	t.Parallel()
+
+	m := pstore.NewMetrics()
+	local := test.RandPeerIDFatal(t)
+	rt, err := NewRoutingTable(20, ConvertPeerID(local), time.Hour, m, time.Hour, nil)
+	require.NoError(t, err)
+
+	key, err := rt.GenRandomKey(255)
+	require.NoError(t, err)
+	require.Equal(t, 255, CommonPrefixLen(key, rt.local))
+
+	for _, cpl := range []uint{256, math.MaxInt, math.MaxUint} {
+		_, err := rt.GenRandomKey(cpl)
+		require.Error(t, err, "expected error for cpl=%d", cpl)
 	}
 }
