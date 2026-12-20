@@ -46,7 +46,7 @@ func (rt *RoutingTable) GenRandPeerID(targetCpl uint) (peer.ID, error) {
 // local key, the following bit is the inverse of the local key's bit at position
 // targetCpl+1 and the remaining bits are randomly generated.
 func (rt *RoutingTable) GenRandomKey(targetCpl uint) (ID, error) {
-	if int(targetCpl+1) >= len(rt.local)*8 {
+	if len(rt.local) == 0 || targetCpl >= uint(len(rt.local)*8-1) {
 		return nil, fmt.Errorf("cannot generate peer ID for Cpl greater than key length")
 	}
 	partialOffset := targetCpl / 8
